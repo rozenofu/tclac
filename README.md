@@ -25,7 +25,7 @@ This is a fork of [I-am-nightingale/tclac](https://github.com/I-am-nightingale/t
 
 Tested on **M5Stack ATOM S3 Lite** (ESP32-S3).
 
-UART wiring:
+UART wiring on the ATOM S3 Lite:
 - RX: GPIO7
 - TX: GPIO8
 
@@ -45,6 +45,7 @@ The AC unit must expose a UART interface. Depending on the model, this may requi
 
 Verified on this fork:
 
+- TCL TAC-09CHSD/TPG11 with a Seeed Studio XIAO ESP32-C3 (ESP-IDF)
 - TCL TAC-12CHSD/UG11V3AH
 
 Verified compatible units (from upstream):
@@ -168,11 +169,11 @@ Note: `"OFF"` in `supported_modes` and `supported_swing_modes` must be quoted. Y
 
 ### Experimental diagnostic entities
 
-The optional diagnostics below retain the component's validated variable-length
-frame parser. Their byte meanings have only been observed on a
-**TAC-12CHSD/HCI** and may differ by indoor-unit revision. On an unverified
-model, enable `diagnostic_hex` first and compare its values with AC behaviour
-before using the compressor entities in automations.
+The compressor fields were identified on a [TAC-12CHSD/HCI](https://github.com/sorz2122/tclac/pull/1).
+Diagnostic reporting has also been tested on the **TAC-09CHSD/TPG11**: in one
+capture, bytes 39 and 46 were both `00` (frequency unknown, compressor reported
+off). On other revisions, compare the readings with actual compressor activity
+before using them in automations.
 
 ```yaml
 climate:
@@ -190,6 +191,12 @@ climate:
 `compressor_frequency` reports status byte 39 in Hz and publishes `unknown`
 when that byte is zero. `diagnostic_hex` publishes bytes 34 through 59,
 excluding the checksum.
+
+On the TAC-09CHSD/TPG11 the reported room temperature appeared higher than the
+room estimate. `diagnostic_hex` cannot verify this reading: `current_temperature`
+uses frame bytes 17–18. For comparison, capture a full status reply (add
+`debug: {direction: RX}` under `uart:` with DEBUG logging) and take a thermometer
+reading at the indoor unit's air intake at the same time.
 
 ### Louver select entities
 

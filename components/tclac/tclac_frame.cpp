@@ -113,8 +113,7 @@ void TclacClimate::readData() {
         this->preset     = ClimatePreset::CLIMATE_PRESET_NONE;
     }
 
-    // These protocol fields have been observed on a TAC-12CHSD/HCI. Keep
-    // them optional while their meanings are verified across more revisions.
+    // Report the compressor state from the frame, not from the requested HVAC mode.
     if (this->compressor_running_sensor_ != nullptr)
         this->compressor_running_sensor_->publish_state(dataRX[COMPRESSOR_RUNNING_POS] != 0);
 

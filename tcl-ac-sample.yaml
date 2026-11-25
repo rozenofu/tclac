@@ -80,8 +80,8 @@ climate:
       - HORIZONTAL
       - BOTH
 
-    # Experimental diagnostics. The byte meanings are verified only on a
-    # TAC-12CHSD/HCI; enable diagnostic_hex first on other revisions.
+    # See README.md for tested models. On an untested revision, enable
+    # diagnostic_hex first and compare the readings with compressor activity.
     compressor_running:
       name: "TCL AC Compressor Running"
     compressor_frequency:

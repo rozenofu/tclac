@@ -38,9 +38,8 @@
 #define SWING_BOTH          0b01100000
 #define SWING_MODE_MASK     0b01100000
 
-// Experimental diagnostic fields. These offsets are present in every accepted
-// response frame (the shortest valid frame is 61 bytes), but their semantics
-// have only been verified on a TAC-12CHSD/HCI.
+// Frame offsets, before the checksum even in the shortest (61-byte) response.
+// Compressor field meanings may vary by model; see README.md for hardware tests.
 #define DIAGNOSTIC_START_POS        34
 #define COMPRESSOR_FREQUENCY_POS    39
 #define COMPRESSOR_RUNNING_POS      46
