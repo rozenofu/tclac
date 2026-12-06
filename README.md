@@ -169,7 +169,8 @@ Note: `"OFF"` in `supported_modes` and `supported_swing_modes` must be quoted. Y
 
 ### Experimental diagnostic entities
 
-The compressor fields were identified on a [TAC-12CHSD/HCI](https://github.com/sorz2122/tclac/pull/1).
+@Anaximelis identified the compressor fields on a TAC-12CHSD/HCI and documented
+how to decode them in [sorz2122/tclac#1](https://github.com/sorz2122/tclac/pull/1).
 Diagnostic reporting has also been tested on the **TAC-09CHSD/TPG11**: in one
 capture, bytes 39 and 46 were both `00` (frequency unknown, compressor reported
 off). On other revisions, compare the readings with actual compressor activity
@@ -191,6 +192,10 @@ climate:
 `compressor_frequency` reports status byte 39 in Hz and publishes `unknown`
 when that byte is zero. `diagnostic_hex` publishes bytes 34 through 59,
 excluding the checksum.
+
+The [sample configuration](tcl-ac-sample.yaml) reports 0 Hz when the compressor
+is known to be off. Its persistent start counter begins at zero and increments
+only on an observed transition from 0 Hz to a positive frequency.
 
 On the TAC-09CHSD/TPG11 the reported room temperature appeared higher than the
 room estimate. `diagnostic_hex` cannot verify this reading: `current_temperature`

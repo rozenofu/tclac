@@ -3,6 +3,12 @@ esphome:
   friendly_name: TCL AC
   min_version: 2026.4.0
   name_add_mac_suffix: false
+  on_boot:
+    priority: -100
+    then:
+      - sensor.template.publish:
+          id: ac_compressor_starts
+          state: !lambda 'return id(compressor_start_count);'
 
 esp32:
   board: m5stack-atoms3  # adjust for your board
@@ -41,6 +47,12 @@ uart:
   data_bits: 8
   parity: EVEN
   stop_bits: 1
+
+globals:
+  - id: compressor_start_count
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
 
 climate:
   - platform: tclac
@@ -83,11 +95,41 @@ climate:
     # See README.md for tested models. On an untested revision, enable
     # diagnostic_hex first and compare the readings with compressor activity.
     compressor_running:
+      id: ac_compressor_running
       name: "TCL AC Compressor Running"
     compressor_frequency:
       name: "TCL AC Compressor Frequency"
+      filters:
+        - lambda: |-
+            // Report 0 Hz when the AC confirms the compressor is off.
+            if (id(ac_compressor_running).has_state() && !id(ac_compressor_running).state)
+              return 0.0f;
+            return x;
+      on_value:
+        then:
+          - lambda: |-
+              // A compressor already running at boot isn't a new start.
+              static bool saw_zero = false;
+              if (x == 0.0f) {
+                saw_zero = true;
+              } else if (x > 0.0f && saw_zero) {
+                saw_zero = false;
+                ++id(compressor_start_count);
+                id(ac_compressor_starts).publish_state(id(compressor_start_count));
+              }
     diagnostic_hex:
       name: "TCL AC Diagnostic Hex"
+
+sensor:
+  - platform: template
+    id: ac_compressor_starts
+    name: "TCL AC Compressor Starts"
+    entity_category: diagnostic
+    state_class: total_increasing
+    unit_of_measurement: "starts"
+    accuracy_decimals: 0
+    icon: mdi:counter
+    update_interval: never
 
 # Optional: dropdown entities for fixed louver positions.
 # "Swing" hands the axis back to the climate swing_mode.
