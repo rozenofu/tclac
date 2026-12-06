@@ -25,7 +25,7 @@ This is a fork of [I-am-nightingale/tclac](https://github.com/I-am-nightingale/t
 
 Tested on **M5Stack ATOM S3 Lite** (ESP32-S3).
 
-UART wiring:
+UART wiring on the ATOM S3 Lite:
 - RX: GPIO7
 - TX: GPIO8
 
@@ -45,6 +45,7 @@ The AC unit must expose a UART interface. Depending on the model, this may requi
 
 Verified on this fork:
 
+- TCL TAC-09CHSD/TPG11 with a Seeed Studio XIAO ESP32-C3 (ESP-IDF)
 - TCL TAC-12CHSD/UG11V3AH
 
 Verified compatible units (from upstream):
@@ -160,8 +161,47 @@ climate:
 | `horizontal_airflow` | enum | `CENTER` | Fixed horizontal louver position (LAST, MAX_LEFT, LEFT, CENTER, RIGHT, MAX_RIGHT) |
 | `vertical_swing_mode` | enum | `UP_DOWN` | Vertical swing range (UP_DOWN, UPSIDE, DOWNSIDE) |
 | `horizontal_swing_mode` | enum | `LEFT_RIGHT` | Horizontal swing range (LEFT_RIGHT, LEFTSIDE, CENTER, RIGHTSIDE) |
+| `compressor_running` | binary sensor | — | Experimental compressor-state diagnostic |
+| `compressor_frequency` | sensor | — | Experimental compressor frequency in Hz; `unknown` when idle |
+| `diagnostic_hex` | text sensor | — | Experimental raw status bytes 34–59 as hexadecimal |
 
 Note: `"OFF"` in `supported_modes` and `supported_swing_modes` must be quoted. YAML parses bare `OFF` as boolean false.
+
+### Experimental diagnostic entities
+
+@Anaximelis identified the compressor fields on a TAC-12CHSD/HCI and documented
+how to decode them in [sorz2122/tclac#1](https://github.com/sorz2122/tclac/pull/1).
+Diagnostic reporting has also been tested on the **TAC-09CHSD/TPG11**: in one
+capture, bytes 39 and 46 were both `00` (frequency unknown, compressor reported
+off). On other revisions, compare the readings with actual compressor activity
+before using them in automations.
+
+```yaml
+climate:
+  - platform: tclac
+    # ...
+    compressor_running:
+      name: "TCL AC Compressor Running"
+    compressor_frequency:
+      name: "TCL AC Compressor Frequency"
+    diagnostic_hex:
+      name: "TCL AC Diagnostic Hex"
+```
+
+`compressor_running` is true when status byte 46 is non-zero.
+`compressor_frequency` reports status byte 39 in Hz and publishes `unknown`
+when that byte is zero. `diagnostic_hex` publishes bytes 34 through 59,
+excluding the checksum.
+
+The [sample configuration](tcl-ac-sample.yaml) reports 0 Hz when the compressor
+is known to be off. Its persistent start counter begins at zero and increments
+only on an observed transition from 0 Hz to a positive frequency.
+
+On the TAC-09CHSD/TPG11 the reported room temperature appeared higher than the
+room estimate. `diagnostic_hex` cannot verify this reading: `current_temperature`
+uses frame bytes 17–18. For comparison, capture a full status reply (add
+`debug: {direction: RX}` under `uart:` with DEBUG logging) and take a thermometer
+reading at the indoor unit's air intake at the same time.
 
 ### Louver select entities
 

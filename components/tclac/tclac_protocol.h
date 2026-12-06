@@ -37,3 +37,10 @@
 #define SWING_VERTICAL      0b01000000
 #define SWING_BOTH          0b01100000
 #define SWING_MODE_MASK     0b01100000
+
+// Frame offsets, before the checksum even in the shortest (61-byte) response.
+// Compressor field meanings may vary by model; see README.md for hardware tests.
+#define DIAGNOSTIC_START_POS        34
+#define COMPRESSOR_FREQUENCY_POS    39
+#define COMPRESSOR_RUNNING_POS      46
+#define DIAGNOSTIC_END_POS          59
